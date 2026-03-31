@@ -15,6 +15,8 @@ from infrastructure.repositories.session_repository import SessionRepository
 @dataclass(slots=True)
 class DivinationResult:
     session_id: int
+    question: str
+    question_type: QuestionType
     casting_result: CastingResult
     bundle: InterpretationBundle
 
@@ -65,4 +67,10 @@ class PerformDivinationUseCase:
             school_repository=self._school_repository,
         )
         session_id = self._session_repository.save_session(casting_request, casting_result, bundle)
-        return DivinationResult(session_id=session_id, casting_result=casting_result, bundle=bundle)
+        return DivinationResult(
+            session_id=session_id,
+            question=casting_request.question,
+            question_type=casting_request.question_type,
+            casting_result=casting_result,
+            bundle=bundle,
+        )

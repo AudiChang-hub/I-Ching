@@ -39,3 +39,7 @@ class SchoolSwitchWidget(QWidget):
         if index >= 0:
             self.school_combo.setCurrentIndex(index)
 
+    def set_mode(self, mode_code: str) -> None:
+        index = self.mode_combo.findData(mode_code)
+        if index >= 0:
+            self.mode_combo.setCurrentIndex(index)

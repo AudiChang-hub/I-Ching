@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from domain.enums.common import SchoolMode
+from domain.services.interpretation import InterpretationEngine
 from ui.widgets.card_frame import CardFrame
 from ui.widgets.collapsible_section import CollapsibleSection
 from ui.widgets.hexagram_diagram import HexagramDiagramWidget
@@ -26,10 +27,14 @@ class InterpretationPage(QWidget):
         self._current_bundle = None
         self._current_session_id = None
         self._current_hexagram_id = None
+        self._current_question = ""
+        self._current_question_type = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(18)
         self.switch_widget = SchoolSwitchWidget(self._container.school_repository.list_enabled())
+        self.switch_widget.school_changed.connect(self._reinterpret)
+        self.switch_widget.mode_changed.connect(self._reinterpret)
         layout.addWidget(self.switch_widget)
 
         summary_card = CardFrame("結論摘要")
@@ -87,6 +92,10 @@ class InterpretationPage(QWidget):
         self._current_bundle = result.bundle
         self._current_session_id = result.session_id
         self._current_hexagram_id = result.casting_result.primary_hexagram.id
+        self._current_question = result.question
+        self._current_question_type = result.question_type
+        self.switch_widget.set_school(result.bundle.selected_school_code)
+        self.switch_widget.set_mode(result.bundle.mode.value)
         self._render_bundle(result.bundle)
         self.primary_title.setText(f"{self._current_result.primary_hexagram.number}. {self._current_result.primary_hexagram.name_zh}")
         self.changed_title.setText(f"{self._current_result.changed_hexagram.number}. {self._current_result.changed_hexagram.name_zh}")
@@ -138,3 +147,18 @@ class InterpretationPage(QWidget):
             return
         target = self._container.session_use_case.export(self._current_session_id, export_format)
         QMessageBox.information(self, "匯出完成", f"已輸出至：\n{target}")
+
+    def _reinterpret(self, _value: str) -> None:
+        if self._current_result is None or self._current_question_type is None:
+            return
+        mode = SchoolMode(self.switch_widget.current_mode())
+        bundle = InterpretationEngine().interpret(
+            question=self._current_question,
+            question_type=self._current_question_type,
+            casting_result=self._current_result,
+            school_code=self.switch_widget.current_school(),
+            mode=mode,
+            school_repository=self._container.school_repository,
+        )
+        self._current_bundle = bundle
+        self._render_bundle(bundle)
