@@ -1,0 +1,68 @@
+QWidget {
+    font-family: "Microsoft JhengHei", "Noto Sans TC";
+    font-size: 13px;
+    color: #efe7dc;
+    background: #1d1b1a;
+}
+QMainWindow, QStackedWidget, QListWidget, QTextBrowser, QTableWidget, QPlainTextEdit, QLineEdit, QComboBox, QSpinBox {
+    background: #252220;
+}
+#cardFrame {
+    background: #2a2623;
+    border: 1px solid #4f453b;
+    border-radius: 14px;
+}
+#cardTitle {
+    font-size: 16px;
+    font-weight: 700;
+}
+#tagLabel {
+    background: #41392f;
+    border-radius: 10px;
+    padding: 4px 10px;
+}
+#quoteBlock {
+    background: #342d27;
+    border-left: 4px solid #d0ae86;
+    border-radius: 10px;
+}
+#quoteTitle {
+    font-weight: 700;
+}
+#quoteBody {
+    color: #f2dcc0;
+}
+#stepLabel {
+    background: #3b342d;
+    border-radius: 11px;
+    padding: 6px 10px;
+}
+#stepLabel[active="true"] {
+    background: #c39a6b;
+    color: #201a15;
+}
+#emptyTitle {
+    font-size: 20px;
+    font-weight: 700;
+}
+#emptyDetail {
+    color: #b7a897;
+}
+QPushButton {
+    background: #b48655;
+    color: #1d1916;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+}
+QPushButton:hover {
+    background: #d1a575;
+}
+QPushButton:checked {
+    background: #f0c597;
+}
+QListWidget {
+    border: 1px solid #4f453b;
+    border-radius: 10px;
+}
+
