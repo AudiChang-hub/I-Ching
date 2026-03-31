@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -11,7 +13,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from domain.enums.common import SchoolMode
+from domain.enums.common import QuestionType, SchoolMode
+from domain.models.core import CastingResult
 from domain.services.interpretation import InterpretationEngine
 from ui.widgets.card_frame import CardFrame
 from ui.widgets.collapsible_section import CollapsibleSection
@@ -103,9 +106,24 @@ class InterpretationPage(QWidget):
         self.changed_diagram.set_hexagram(self._current_result.changed_hexagram.binary_code)
 
     def show_session_detail(self, session: dict) -> None:
+        self._current_session_id = int(session["id"])
+        self._current_hexagram_id = int(session["primary_hexagram_id"])
+        self._current_question = session["question"]
+        self._current_question_type = QuestionType(session["question_type"])
+        moving_lines = json.loads(session["moving_lines_json"])
+        self._current_result = CastingResult(
+            primary_hexagram=self._container.hexagram_repository.get_by_id(int(session["primary_hexagram_id"])),
+            changed_hexagram=self._container.hexagram_repository.get_by_id(int(session["changed_hexagram_id"])),
+            moving_lines=moving_lines,
+            lines=[],
+            casting_detail=json.loads(session["casting_detail_json"]),
+        )
+        self.switch_widget.set_school(session["school_code"])
         self.summary_label.setText(session["interpretation_summary"])
         self.primary_title.setText(f"{session['primary_number']}. {session['primary_name']}")
         self.changed_title.setText(f"{session['changed_number']}. {session['changed_name']}")
+        self.primary_diagram.set_hexagram(self._current_result.primary_hexagram.binary_code, moving_lines)
+        self.changed_diagram.set_hexagram(self._current_result.changed_hexagram.binary_code)
         for index in reversed(range(self.sections_layout.count())):
             widget = self.sections_layout.itemAt(index).widget()
             if widget:

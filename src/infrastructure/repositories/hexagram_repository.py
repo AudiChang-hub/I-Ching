@@ -23,6 +23,9 @@ class HexagramRepository:
     def get_by_number(self, number: int) -> Hexagram:
         return self._map_hexagram("SELECT * FROM hexagrams WHERE number = ?", (number,))
 
+    def get_by_id(self, hexagram_id: int) -> Hexagram:
+        return self._map_hexagram("SELECT * FROM hexagrams WHERE id = ?", (hexagram_id,))
+
     def get_by_binary(self, binary_code: str) -> Hexagram:
         return self._map_hexagram("SELECT * FROM hexagrams WHERE binary_code = ?", (binary_code,))
 
@@ -133,4 +136,3 @@ class HexagramRepository:
                 for line_row in line_rows
             ],
         )
-
